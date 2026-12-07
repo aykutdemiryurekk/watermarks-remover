@@ -92,6 +92,20 @@ requires an API key, set `WATERMARKS_SERVER_API_KEY` for the client.
 `clean-user-facing-text` is
 self-contained and does not need the service.
 
+### Codex Cloud project setup
+
+This repository exposes both skills through relative links in `.agents/skills/`.
+In the reusable Cloud environment setup, run `bash config/codex-cloud-setup.sh`
+from the checked-out repository. The script creates a project virtual environment
+and installs the test dependencies from `requirements-dev.txt`.
+
+Publish the reusable environment configuration for future tasks, and select a
+repository revision containing these files. In each task that uses
+`remove-ai-marks`, run `make serve` from the repository and check
+`curl --fail http://127.0.0.1:8765/health` before using the skill. The server is a
+task-local process. Model-backed rewriting and optional media tools require
+separate configuration.
+
 ### Automatic cleaning via hook (deterministic)
 
 A skill is an instruction: the model decides whether to invoke it, and the
