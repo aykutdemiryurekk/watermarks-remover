@@ -94,14 +94,35 @@ self-contained and does not need the service.
 
 ### Codex Cloud project setup
 
-This repository exposes both skills through relative links in `.agents/skills/`.
-In the reusable Cloud environment setup, run `bash config/codex-cloud-setup.sh`
-from the checked-out repository. The script creates a project virtual environment
-and installs the test dependencies from `requirements-dev.txt`.
+For automatic discovery, start a fresh task on a revision that includes the
+tracked links in `.agents/skills/`. Open the repository checkout as the Codex
+working directory, or start in a subdirectory of that checkout. For example, if
+the checkout is at `/workspace/watermarks-remover`, use that full path.
 
-Publish the reusable environment configuration for future tasks, and select a
-repository revision containing these files. In each task that uses
-`remove-ai-marks`, run `make serve` from the repository and check
+In the skill picker, look for `watermarks-remover:clean-user-facing-text` and
+`watermarks-remover:remove-ai-marks`. If either is missing, check the checkout
+and its discovery paths from the repository root:
+
+```bash
+git rev-parse HEAD
+git ls-tree -r HEAD -- .agents/skills
+test -f .agents/skills/clean-user-facing-text/SKILL.md
+test -f .agents/skills/remove-ai-marks/SKILL.md
+```
+
+The two entries in `git ls-tree` should have mode `120000` (symbolic links), and
+both `test` commands should succeed. The source files under `skills/` are the
+targets of those links. If the selected revision predates the links, select an
+updated revision when launching the task.
+
+If you want the pinned test tools provisioned in future tasks, configure the
+reusable Cloud environment to run `bash config/codex-cloud-setup.sh` from the
+repository checkout and publish the environment configuration. With both links
+intact, the script skips skill installation and installs the test dependencies
+into a project virtual environment.
+
+In each task that uses `remove-ai-marks`, run `make serve` from the repository
+and check
 `curl --fail http://127.0.0.1:8765/health` before using the skill. The server is a
 task-local process. Model-backed rewriting and optional media tools require
 separate configuration.
